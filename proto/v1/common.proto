@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package consonant.relayer.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// ==============================================================================
+// COMMON TYPES
+// ==============================================================================
+
+// ClusterIdentity contains the unique identification for a cluster
+message ClusterIdentity {
+  // Unique cluster identifier (format: cluster_xxx)
+  string cluster_id = 1;
+  
+  // Cluster name (human-readable, DNS-1123 compliant)
+  string cluster_name = 2;
+  
+  // Kubernetes namespace where relayer is deployed
+  string namespace = 3;
+  
+  // Optional region identifier
+  string region = 4;
+  
+  // Optional environment (production, staging, development)
+  string environment = 5;
+}
+
+// ClusterMetadata contains additional cluster information
+message ClusterMetadata {
+  // Kubernetes version (e.g., "1.32.0")
+  string kubernetes_version = 1;
+  
+  // Relayer version (e.g., "0.1.0-alpha.1")
+  string relayer_version = 2;
+  
+  // Cloud provider (aws, gcp, azure, on-prem)
+  string cloud_provider = 3;
+  
+  // Number of nodes in cluster
+  int32 node_count = 4;
+  
+  // Additional custom metadata
+  map<string, string> labels = 5;
+}
+
+// HealthStatus represents the health of a component
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTH_STATUS_HEALTHY = 1;
+  HEALTH_STATUS_DEGRADED = 2;
+  HEALTH_STATUS_UNHEALTHY = 3;
+}
+
+// ConnectionState represents the state of the gRPC connection
+enum ConnectionState {
+  CONNECTION_STATE_UNSPECIFIED = 0;
+  CONNECTION_STATE_CONNECTING = 1;
+  CONNECTION_STATE_CONNECTED = 2;
+  CONNECTION_STATE_DISCONNECTING = 3;
+  CONNECTION_STATE_DISCONNECTED = 4;
+  CONNECTION_STATE_RECONNECTING = 5;
+  CONNECTION_STATE_FAILED = 6;
+}
+
+// Heartbeat message sent periodically to keep connection alive
+message Heartbeat {
+  // Timestamp when heartbeat was sent
+  google.protobuf.Timestamp timestamp = 1;
+  
+  // Sequence number (increments with each heartbeat)
+  int64 sequence = 2;
+  
+  // Health status of relayer
+  HealthStatus health_status = 3;
+}
+
+// StreamInitRequest is sent by relayer to initialize the stream
+message StreamInitRequest {
+  // Cluster identification
+  ClusterIdentity identity = 1;
+  
+  // Cluster metadata
+  ClusterMetadata metadata = 2;
+  
+  // Timestamp when stream was initiated
+  google.protobuf.Timestamp initiated_at = 3;
+  
+  // Capabilities supported by this relayer version
+  repeated string capabilities = 4;
+}
+
+// StreamInitResponse is sent by backend to acknowledge stream initialization
+message StreamInitResponse {
+  // Whether initialization was successful
+  bool accepted = 1;
+  
+  // Optional message (error if not accepted)
+  string message = 2;
+  
+  // Server timestamp
+  google.protobuf.Timestamp timestamp = 3;
+  
+  // Server version
+  string server_version = 4;
+}
+
+// Status represents the result of an operation
+message Status {
+  // Status code (0 = success, non-zero = error)
+  int32 code = 1;
+  
+  // Human-readable message
+  string message = 2;
+  
+  // Additional error details (if applicable)
+  map<string, string> details = 3;
+}

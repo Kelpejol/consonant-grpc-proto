@@ -1,0 +1,44 @@
+# ============================================
+# buf.gen.yaml - Code Generation Configuration
+# ============================================
+version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: js_import_style
+      value: commonjs
+plugins:
+  # TypeScript code generation using ts-proto
+  - remote: buf.build/stephenh/ts-proto
+    out: src/generated
+    opt:
+      # Essential options for Node.js + ESM
+      - esModuleInterop=true
+      - importSuffix=.js
+      - outputServices=grpc-js
+      - useOptionals=messages
+      - useDate=timestamp
+      - forceLong=bigint
+      - useExactTypes=false
+      - stringEnums=true
+      - exportCommonSymbols=false
+      - nestJs=false
+      - env=node
+      
+      # gRPC specific options
+      - outputClientImpl=false    # We'll write our own clients
+      - outputServices=grpc-js     # Target @grpc/grpc-js
+      - lowerCaseServiceMethods=false
+      
+      # Type safety options
+      - unrecognizedEnum=false
+      - enumsAsLiterals=true
+      
+      # Code quality options
+      - addGrpcMetadata=true       # Add Metadata param to service methods
+      - addNestjsRestParameter=false
+      - returnObservable=false
+      
+      # File organization
+      - outputPartialMethods=false
+      - outputTypeRegistry=false

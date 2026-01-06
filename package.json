@@ -1,0 +1,79 @@
+{
+  "name": "@consonant/proto-relayer",
+  "version": "0.1.0-alpha.1",
+  "description": "Shared Protocol Buffer definitions for Consonant Relayer gRPC streaming",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./relayer": {
+      "import": "./dist/consonant/relayer/v1/relayer.js",
+      "types": "./dist/consonant/relayer/v1/relayer.d.ts"
+    },
+    "./common": {
+      "import": "./dist/consonant/relayer/v1/common.js",
+      "types": "./dist/consonant/relayer/v1/common.d.ts"
+    },
+    "./command": {
+      "import": "./dist/consonant/relayer/v1/command.js",
+      "types": "./dist/consonant/relayer/v1/command.d.ts"
+    },
+    "./event": {
+      "import": "./dist/consonant/relayer/v1/event.js",
+      "types": "./dist/consonant/relayer/v1/event.d.ts"
+    }
+  },
+  "files": [
+    "dist/**/*",
+    "proto/**/*.proto",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist src/generated",
+    "generate": "sh scripts/generate.sh",
+    "build": "npm run generate && tsc",
+    "watch": "tsc --watch",
+    "prepublishOnly": "npm run clean && npm run build",
+    "publish:alpha": "npm publish --tag alpha",
+    "publish:latest": "npm publish"
+  },
+  "keywords": [
+    "grpc",
+    "protobuf",
+    "consonant",
+    "relayer",
+    "streaming",
+    "typescript"
+  ],
+  "author": "Consonant Team",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/consonant/proto-relayer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/consonant/proto-relayer/issues"
+  },
+  "homepage": "https://github.com/consonant/proto-relayer#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.3",
+    "protobufjs": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "ts-proto": "^2.2.5",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

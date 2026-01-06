@@ -1,0 +1,22 @@
+# ============================================
+# buf.yaml - Buf Schema Registry Configuration
+# ============================================
+version: v2
+modules:
+  - path: proto
+name: buf.build/consonant/proto-relayer
+deps:
+  - buf.build/googleapis/googleapis  # For google/protobuf types
+lint:
+  use:
+    - DEFAULT
+  except:
+    - PACKAGE_VERSION_SUFFIX  # We use v1, not .v1
+  enum_zero_value_suffix: _UNSPECIFIED
+  service_suffix: Service
+breaking:
+  use:
+    - FILE
+  except:
+    - EXTENSION_NO_DELETE
+    - FIELD_SAME_DEFAULT

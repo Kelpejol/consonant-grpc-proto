@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package consonant.relayer.v1;
+
+import "consonant/relayer/v1/common.proto";
+import "consonant/relayer/v1/command.proto";
+import "consonant/relayer/v1/event.proto";
+
+// ==============================================================================
+// RELAYER SERVICE
+// ==============================================================================
+
+// RelayerService defines the bidirectional streaming interface between
+// the relayer (cluster agent) and the backend (control plane).
+//
+// Authentication:
+//   - clusterId and clusterToken must be provided in gRPC metadata
+//   - Metadata keys: "cluster-id", "cluster-token"
+//
+// Connection Flow:
+//   1. Relayer initiates bidirectional stream (OpenStream)
+//   2. Backend validates metadata (clusterId + clusterToken)
+//   3. Relayer sends StreamInitRequest
+//   4. Backend sends StreamInitResponse
+//   5. Bidirectional communication begins:
+//      - Backend → Relayer: Commands + Heartbeats
+//      - Relayer → Backend: Events + CommandResults + Heartbeats
+//   6. Connection maintained via HTTP/2 keepalive pings
+//   7. Reconnection with exponential backoff on failures
+//
+// Message Types:
+//   - ClientMessage: Relayer → Backend
+//   - ServerMessage: Backend → Relayer
+//
+service RelayerService {
+  // OpenStream establishes a bidirectional streaming connection.
+  // This is the ONLY RPC method in the service.
+  //
+  // The relayer calls this method to open a long-lived stream.
+  // All communication happens through this stream.
+  //
+  // Authentication is via gRPC metadata (not in message payload):
+  //   metadata: {
+  //     "cluster-id": "cluster_abc123",
+  //     "cluster-token": "secret_token_xyz"
+  //   }
+  //
+  // Keepalive:
+  //   - Both sides send Heartbeat messages periodically
+  //   - Default: every 30 seconds
+  //   - Failure to receive heartbeat triggers reconnection
+  //
+  // Error Handling:
+  //   - Network failures: Relayer reconnects with exponential backoff
+  //   - Auth failures: Relayer reports error and terminates
+  //   - Command failures: Relayer sends CommandResult with error status
+  //
+  rpc OpenStream(stream ClientMessage) returns (stream ServerMessage);
+}
+
+// ==============================================================================
+// CLIENT MESSAGES (Relayer → Backend)
+// ==============================================================================
+
+// ClientMessage is sent from relayer to backend
+message ClientMessage {
+  // Message payload (exactly one must be set)
+  oneof payload {
+    // Initial stream setup
+    StreamInitRequest init_request = 1;
+    
+    // Result of command execution
+    CommandResult command_result = 2;
+    
+    // Event notification
+    Event event = 3;
+    
+    // Heartbeat (keep-alive)
+    Heartbeat heartbeat = 4;
+  }
+}
+
+// ==============================================================================
+// SERVER MESSAGES (Backend → Relayer)
+// ==============================================================================
+
+// ServerMessage is sent from backend to relayer
+message ServerMessage {
+  // Message payload (exactly one must be set)
+  oneof payload {
+    // Response to stream initialization
+    StreamInitResponse init_response = 1;
+    
+    // Command to execute
+    Command command = 2;
+    
+    // Heartbeat (keep-alive)
+    Heartbeat heartbeat = 3;
+    
+    // Stream termination request
+    ShutdownRequest shutdown_request = 4;
+  }
+}
+
+// ==============================================================================
+// SHUTDOWN
+// ==============================================================================
+
+// ShutdownRequest requests graceful shutdown of relayer
+message ShutdownRequest {
+  // Reason for shutdown
+  string reason = 1;
+  
+  // Grace period (seconds) before forceful shutdown
+  int32 grace_period_seconds = 2;
+}

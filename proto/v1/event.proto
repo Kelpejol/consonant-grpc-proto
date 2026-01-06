@@ -1,0 +1,225 @@
+syntax = "proto3";
+
+package consonant.relayer.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/any.proto";
+
+// ==============================================================================
+// EVENT TYPES
+// ==============================================================================
+
+// EventType defines the type of event
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  
+  // Connection events
+  EVENT_TYPE_CONNECTED = 1;
+  EVENT_TYPE_DISCONNECTED = 2;
+  EVENT_TYPE_RECONNECTED = 3;
+  
+  // Agent events
+  EVENT_TYPE_AGENT_CREATED = 10;
+  EVENT_TYPE_AGENT_DELETED = 11;
+  EVENT_TYPE_AGENT_UPDATED = 12;
+  EVENT_TYPE_AGENT_INVOKED = 13;
+  EVENT_TYPE_AGENT_COMPLETED = 14;
+  EVENT_TYPE_AGENT_FAILED = 15;
+  
+  // Resource events
+  EVENT_TYPE_RESOURCE_CREATED = 20;
+  EVENT_TYPE_RESOURCE_DELETED = 21;
+  EVENT_TYPE_RESOURCE_UPDATED = 22;
+  
+  // OTEL events
+  EVENT_TYPE_OTEL_TRACE = 30;
+  EVENT_TYPE_OTEL_METRIC = 31;
+  EVENT_TYPE_OTEL_LOG = 32;
+  
+  // Health/diagnostic events
+  EVENT_TYPE_HEALTH_STATUS = 40;
+  EVENT_TYPE_ERROR = 41;
+  EVENT_TYPE_WARNING = 42;
+}
+
+// EventSeverity defines the severity of an event
+enum EventSeverity {
+  EVENT_SEVERITY_UNSPECIFIED = 0;
+  EVENT_SEVERITY_DEBUG = 1;
+  EVENT_SEVERITY_INFO = 2;
+  EVENT_SEVERITY_WARNING = 3;
+  EVENT_SEVERITY_ERROR = 4;
+  EVENT_SEVERITY_CRITICAL = 5;
+}
+
+// Event represents an event emitted by relayer
+message Event {
+  // Unique event identifier
+  string event_id = 1;
+  
+  // Type of event
+  EventType type = 2;
+  
+  // Severity
+  EventSeverity severity = 3;
+  
+  // Timestamp when event occurred
+  google.protobuf.Timestamp timestamp = 4;
+  
+  // Event source (component that generated event)
+  string source = 5;
+  
+  // Event payload (type-specific)
+  google.protobuf.Any payload = 6;
+  
+  // Optional metadata
+  map<string, string> metadata = 7;
+}
+
+// ==============================================================================
+// SPECIFIC EVENT PAYLOADS
+// ==============================================================================
+
+// ConnectionEvent for connection state changes
+message ConnectionEventPayload {
+  // Previous state
+  string previous_state = 1;
+  
+  // New state
+  string new_state = 2;
+  
+  // Reason for change
+  string reason = 3;
+  
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 4;
+}
+
+// AgentEvent for agent lifecycle events
+message AgentEventPayload {
+  // Agent name
+  string agent_name = 1;
+  
+  // Namespace
+  string namespace = 2;
+  
+  // Action (created, deleted, updated, invoked, etc.)
+  string action = 3;
+  
+  // Result (success, failure)
+  string result = 4;
+  
+  // Optional message
+  string message = 5;
+  
+  // Duration (milliseconds, for invocations)
+  int64 duration_ms = 6;
+}
+
+// ResourceEvent for resource watch events
+message ResourceEventPayload {
+  // Resource kind
+  string kind = 1;
+  
+  // Resource name
+  string name = 2;
+  
+  // Namespace
+  string namespace = 3;
+  
+  // Action (added, modified, deleted)
+  string action = 4;
+  
+  // Resource version
+  string resource_version = 5;
+  
+  // Resource data (optional, can be large)
+  string data = 6;
+}
+
+// OTELTracePayload for OTEL traces
+message OTELTracePayload {
+  // Trace ID
+  string trace_id = 1;
+  
+  // Span ID
+  string span_id = 2;
+  
+  // Parent span ID
+  string parent_span_id = 3;
+  
+  // Service name
+  string service_name = 4;
+  
+  // Operation name
+  string operation_name = 5;
+  
+  // Start time
+  google.protobuf.Timestamp start_time = 6;
+  
+  // End time
+  google.protobuf.Timestamp end_time = 7;
+  
+  // Duration (microseconds)
+  int64 duration_us = 8;
+  
+  // Tags
+  map<string, string> tags = 9;
+}
+
+// OTELMetricPayload for OTEL metrics
+message OTELMetricPayload {
+  // Metric name
+  string name = 1;
+  
+  // Metric type (counter, gauge, histogram)
+  string type = 2;
+  
+  // Value
+  double value = 3;
+  
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 4;
+  
+  // Labels
+  map<string, string> labels = 5;
+}
+
+// HealthStatusPayload for health status events
+message HealthStatusPayload {
+  // Component name
+  string component = 1;
+  
+  // Status (healthy, degraded, unhealthy)
+  string status = 2;
+  
+  // Message
+  string message = 3;
+  
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 4;
+  
+  // Additional details
+  map<string, string> details = 5;
+}
+
+// ErrorEventPayload for error events
+message ErrorEventPayload {
+  // Error code
+  string error_code = 1;
+  
+  // Error message
+  string error_message = 2;
+  
+  // Stack trace (if available)
+  string stack_trace = 3;
+  
+  // Component that generated error
+  string component = 4;
+  
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 5;
+  
+  // Additional context
+  map<string, string> context = 6;
+}

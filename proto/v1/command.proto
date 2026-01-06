@@ -1,0 +1,210 @@
+syntax = "proto3";
+
+package consonant.relayer.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/any.proto";
+import "consonant/relayer/v1/common.proto";
+
+// ==============================================================================
+// COMMAND TYPES
+// ==============================================================================
+
+// CommandType defines the type of command to execute
+enum CommandType {
+  COMMAND_TYPE_UNSPECIFIED = 0;
+  
+  // KAgent commands
+  COMMAND_TYPE_CREATE_AGENT = 1;
+  COMMAND_TYPE_DELETE_AGENT = 2;
+  COMMAND_TYPE_GET_AGENT = 3;
+  COMMAND_TYPE_LIST_AGENTS = 4;
+  COMMAND_TYPE_INVOKE_AGENT = 5;
+  
+  // Resource commands
+  COMMAND_TYPE_GET_RESOURCE = 10;
+  COMMAND_TYPE_LIST_RESOURCES = 11;
+  COMMAND_TYPE_WATCH_RESOURCE = 12;
+  COMMAND_TYPE_STOP_WATCH = 13;
+  
+  // Health/diagnostic commands
+  COMMAND_TYPE_HEALTH_CHECK = 20;
+  COMMAND_TYPE_GET_METRICS = 21;
+  COMMAND_TYPE_GET_LOGS = 22;
+  
+  // Connection management
+  COMMAND_TYPE_SHUTDOWN = 30;
+}
+
+// Command represents a command sent from backend to relayer
+message Command {
+  // Unique command identifier
+  string command_id = 1;
+  
+  // Type of command
+  CommandType type = 2;
+  
+  // Timestamp when command was issued
+  google.protobuf.Timestamp issued_at = 3;
+  
+  // Timeout for command execution (seconds)
+  int32 timeout_seconds = 4;
+  
+  // Priority (higher = more urgent)
+  int32 priority = 5;
+  
+  // Command payload (type-specific)
+  google.protobuf.Any payload = 6;
+  
+  // Optional metadata
+  map<string, string> metadata = 7;
+}
+
+// CommandResult represents the result of command execution
+message CommandResult {
+  // Command ID this result corresponds to
+  string command_id = 1;
+  
+  // Execution status
+  Status status = 2;
+  
+  // Timestamp when execution completed
+  google.protobuf.Timestamp completed_at = 3;
+  
+  // Duration of execution (milliseconds)
+  int64 duration_ms = 4;
+  
+  // Result payload (type-specific)
+  google.protobuf.Any result = 5;
+  
+  // Optional metadata
+  map<string, string> metadata = 6;
+}
+
+// ==============================================================================
+// SPECIFIC COMMAND PAYLOADS
+// ==============================================================================
+
+// CreateAgentRequest payload for COMMAND_TYPE_CREATE_AGENT
+message CreateAgentPayload {
+  // Agent name
+  string name = 1;
+  
+  // Agent namespace
+  string namespace = 2;
+  
+  // Agent specification (YAML or JSON)
+  string spec = 3;
+}
+
+// InvokeAgentPayload for COMMAND_TYPE_INVOKE_AGENT
+message InvokeAgentPayload {
+  // Agent name
+  string agent_name = 1;
+  
+  // Agent namespace
+  string namespace = 2;
+  
+  // Input message
+  string input = 3;
+  
+  // Parameters
+  map<string, string> parameters = 4;
+}
+
+// GetResourcePayload for COMMAND_TYPE_GET_RESOURCE
+message GetResourcePayload {
+  // Resource kind (Pod, Deployment, Service, etc.)
+  string kind = 1;
+  
+  // Resource name
+  string name = 2;
+  
+  // Namespace
+  string namespace = 3;
+}
+
+// ListResourcesPayload for COMMAND_TYPE_LIST_RESOURCES
+message ListResourcesPayload {
+  // Resource kind
+  string kind = 1;
+  
+  // Namespace (empty = all namespaces)
+  string namespace = 2;
+  
+  // Label selector
+  map<string, string> label_selector = 3;
+}
+
+// WatchResourcePayload for COMMAND_TYPE_WATCH_RESOURCE
+message WatchResourcePayload {
+  // Watch identifier (for stopping later)
+  string watch_id = 1;
+  
+  // Resource kind
+  string kind = 2;
+  
+  // Namespace
+  string namespace = 3;
+  
+  // Label selector
+  map<string, string> label_selector = 4;
+}
+
+// ==============================================================================
+// SPECIFIC COMMAND RESULTS
+// ==============================================================================
+
+// AgentInfo returned from agent commands
+message AgentInfo {
+  // Agent name
+  string name = 1;
+  
+  // Namespace
+  string namespace = 2;
+  
+  // Status
+  string status = 3;
+  
+  // Created timestamp
+  google.protobuf.Timestamp created_at = 4;
+  
+  // Spec (YAML or JSON)
+  string spec = 5;
+}
+
+// AgentListResult returned from LIST_AGENTS
+message AgentListResult {
+  // List of agents
+  repeated AgentInfo agents = 1;
+  
+  // Total count
+  int32 total = 2;
+}
+
+// ResourceInfo generic resource information
+message ResourceInfo {
+  // Kind
+  string kind = 1;
+  
+  // Name
+  string name = 2;
+  
+  // Namespace
+  string namespace = 3;
+  
+  // Resource version
+  string resource_version = 4;
+  
+  // Data (YAML or JSON)
+  string data = 5;
+}
+
+// ResourceListResult returned from LIST_RESOURCES
+message ResourceListResult {
+  // List of resources
+  repeated ResourceInfo resources = 1;
+  
+  // Total count
+  int32 total = 2;
+}
