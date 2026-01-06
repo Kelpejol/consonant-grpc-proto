@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package consonant.relayer.v1;
+package v1;
 
-import "consonant/relayer/v1/common.proto";
-import "consonant/relayer/v1/command.proto";
-import "consonant/relayer/v1/event.proto";
+import "v1/common.proto";
+import "v1/command.proto";
+import "v1/event.proto";
 
 // ==============================================================================
 // RELAYER SERVICE

@@ -11,20 +11,20 @@
       "types": "./dist/index.d.ts"
     },
     "./relayer": {
-      "import": "./dist/consonant/relayer/v1/relayer.js",
-      "types": "./dist/consonant/relayer/v1/relayer.d.ts"
+      "import": "./dist/v1/relayer.js",
+      "types": "./dist/v1/relayer.d.ts"
     },
     "./common": {
-      "import": "./dist/consonant/relayer/v1/common.js",
-      "types": "./dist/consonant/relayer/v1/common.d.ts"
+      "import": "./dist/v1/common.js",
+      "types": "./dist/v1/common.d.ts"
     },
     "./command": {
-      "import": "./dist/consonant/relayer/v1/command.js",
-      "types": "./dist/consonant/relayer/v1/command.d.ts"
+      "import": "./dist/v1/command.js",
+      "types": "./dist/v1/command.d.ts"
     },
     "./event": {
-      "import": "./dist/consonant/relayer/v1/event.js",
-      "types": "./dist/consonant/relayer/v1/event.d.ts"
+      "import": "./dist/v1/event.js",
+      "types": "./dist/v1/event.d.ts"
     }
   },
   "files": [
