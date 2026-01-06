@@ -35,7 +35,7 @@
   ],
   "scripts": {
     "clean": "rm -rf dist src/generated",
-    "generate": "sh scripts/generate.sh",
+    "generate": "bash scripts/generate.sh",
     "build": "npm run generate && tsc",
     "watch": "tsc --watch",
     "prepublishOnly": "npm run clean && npm run build",
